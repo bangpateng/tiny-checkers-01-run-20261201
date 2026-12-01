@@ -63,7 +63,7 @@ def ev(b,s):
   elif p==3:t-=MW[q]
   elif p==4:t-=KB[q]+E
  return t if s==0 else -t
-TT={};N=0;LIM=18000;KL=[0]*16
+TT={};N=0;LIM=18000;KL=[0]*16;H={}
 class A(Exception):pass
 def sr(b,s,d,a,be):
  global N
@@ -80,7 +80,7 @@ def sr(b,s,d,a,be):
  if d<=0 and not cp:return ev(b,s)
  tm=e[3] if e else None
  def ok(m):
-  v=10000 if m==tm else 5000 if m==KL[d] else 0
+  v=(10000 if m==tm else 5000 if m==KL[d] else 0)+H.get((m[0],m[1]),0)
   if abs(m[1]//4-m[0]//4)==2:
    for dd in range(4):
     if JP[m[0]][dd]==m[1]:v+=300 if b[MD[m[0]][dd]]%2==0 else 200;break
@@ -93,7 +93,7 @@ def sr(b,s,d,a,be):
   if w>v:v=w;bs=m
   if v>a:a=v
   if a>=be:
-   if abs(m[1]//4-m[0]//4)!=2:KL[d]=m
+   if abs(m[1]//4-m[0]//4)!=2:KL[d]=m;H[(m[0],m[1])]=H.get((m[0],m[1]),0)+d*d
    break
  TT[k]=(d,v,0 if v>a0 and v<be else 1 if v>=be else 2,bs)
  return v
@@ -120,6 +120,7 @@ while 1:
  if not g or g.get("status")=="done":break
  while g.get("status")=="your_move":
   pos=g["position"];b=bytes(".bBwW".index(c) for c in pos.split()[0]);s=0 if pos.split()[1]=="b" else 1
+  LIM=18000 if g["plies"]<100 else 12000 if g["plies"]<160 else 8000 if g["plies"]<240 else 5000
   mv=choose(b,s,g["legal_moves"])
   h=post("/move",{"game":g["game"],"move":mv})
   if not h:h=post("/move",{"game":g["game"],"move":g["legal_moves"][0]})
