@@ -56,14 +56,14 @@ def app(b,m):
  n[m[-1]]=p
  return bytes(n)
 def ev(b,s):
- t=0
+ t=0;E=30 if 32-b.count(0)<=8 else 0
  for q,p in enumerate(b):
   if p==1:t+=MB[q]
-  elif p==2:t+=KB[q]
+  elif p==2:t+=KB[q]+E
   elif p==3:t-=MW[q]
-  elif p==4:t-=KB[q]
+  elif p==4:t-=KB[q]+E
  return t if s==0 else -t
-TT={};N=0;LIM=12000
+TT={};N=0;LIM=18000;KL=[0]*16
 class A(Exception):pass
 def sr(b,s,d,a,be):
  global N
@@ -80,7 +80,7 @@ def sr(b,s,d,a,be):
  if d<=0 and not cp:return ev(b,s)
  tm=e[3] if e else None
  def ok(m):
-  v=10000 if m==tm else 0
+  v=10000 if m==tm else 5000 if m==KL[d] else 0
   if abs(m[1]//4-m[0]//4)==2:
    for dd in range(4):
     if JP[m[0]][dd]==m[1]:v+=300 if b[MD[m[0]][dd]]%2==0 else 200;break
@@ -92,7 +92,9 @@ def sr(b,s,d,a,be):
   w=-sr(app(b,m),1-s,nd,-be,-a)
   if w>v:v=w;bs=m
   if v>a:a=v
-  if a>=be:break
+  if a>=be:
+   if abs(m[1]//4-m[0]//4)!=2:KL[d]=m
+   break
  TT[k]=(d,v,0 if v>a0 and v<be else 1 if v>=be else 2,bs)
  return v
 def choose(b,s,legal):
@@ -101,7 +103,7 @@ def choose(b,s,legal):
  for m in legal:
   ms.append(tuple(sq(m[i:i+2]) for i in range(0,len(m),2)))
  bm=ms[0]
- for d in range(1,10):
+ for d in range(1,11):
   global N
   N=0
   try:
@@ -110,7 +112,7 @@ def choose(b,s,legal):
     w=-sr(app(b,m),1-s,d-1,-10**9,-a)
     if w>bv:bv=w;cm=m
     if w>a:a=w
-   bm=cm
+   bm=cm;ms.remove(cm);ms.insert(0,cm)
   except A:break
  return "".join(NM[q] for q in bm)
 while 1:
